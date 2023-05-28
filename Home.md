@@ -19,13 +19,14 @@ Welcome to the tesstrain-nutrition-facts-model wiki!
     * sudo apt install libicu-dev libpango1.0-dev libcairo2-dev  : install training tools
 5. developer tools 설치
     * sudo apt install libtesseract-dev : install developer tools
----
+
 ## 소스 코드 받기
 * git clone https://github.com/tesseract-ocr/tessdata_best.git : 최상의 성능 모델
 * git clone https://github.com/tesseract-ocr/langdata.git : 언어 데이터
 * git clone https://github.com/tesseract-ocr/tesstrain.git : 훈련 명령어
 
-# Building the Training Tools
+---
+## Building the Training Tools
 1. configure
     * ./configure
 2. build the training tools
@@ -35,3 +36,42 @@ Welcome to the tesstrain-nutrition-facts-model wiki!
 3. ScrollView.jar (필수는 아니지만 유용함)
     * make ScrollView.jar
     * export SCROLLVIEW_PATH=$PWD/java
+
+---
+## Data Preprocessing
+1. 필요한 데이터 다운로드
+    * aihub의 화장품 용기 이미지 - 제품 정보 샘플 데이터를 이용하였다.
+    * 원천데이터 : medicine_00000.jpg 혹은 medicine_00000.jpeg형식을 가진다.
+    * 라벨링데이터 : medicine_00000.json 형식을 가진다.
+    * 두 타입의 데이터를 medicine_image, medicine_label 폴더 각각에 저장하였다.
+2. 목표 데이터 형식
+    * 원천데이터 : medicine_00000.png
+    * 라벨링데이터 : medicine_00000.gt.txt (원본 라벨링데이터에서 text 카테고리만 추출)
+3. 모델이 원하는 형식으로 데이터 전처리(bash shell)
+    * for i in medicine_*.json; do grep -o '"text": "[^"]*' $i | grep -o '[^"]*$' | tr '\n' ' ' > ../fin_label/${i%.json}.gt.txt; done
+    * cp -r ../../../med_data/fin_label/* .
+    * cp -r ../../../med_data/med_image/* .
+    * for i in *.jpg; do mv $i ${i%.jpg}.png; done
+    * for i in *.jpeg; do mv $i ${i%.jpeg}.png; done
+4. 최종 학습 데이터 (med_data폴더에 저장)
+    * med_image : medicine_00001.png ~medicine_00651.png
+    * fin_label : medicine_00001.gt.txt ~ medicine_00651.gt.txt
+
+---
+## Setting for Training Model
+1. 언어데이터 : tesstrain/data/langdata
+    * mv langData/Hangul.unicharset langdata/Common.unicharset langdata/Latin.unicharset langdata/radical-stroke.txt .
+2. 훈련데이터 : tesstrain/data/nutrition-facts-model-ground-truth
+    * cp -r med_data/med_image/ tesstrain/data/nutrition-facts-model-ground-truth/
+    * cp -r med_data/fin_label/ tesstrain/data/nutrition-facts-model-ground-truth/
+2. 추가 설치 및 설정 (tesstrain 폴더에서)
+    * pip install -r requirements.txt
+    * export PATH=”/home/bob/.local/bin:$PATH”
+
+----
+## Training Model
+* make training MODEL_NAME=nutrition-facts-model
+
+
+
+
