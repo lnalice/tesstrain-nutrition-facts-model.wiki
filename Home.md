@@ -74,8 +74,15 @@ Welcome to the tesstrain-nutrition-facts-model wiki!
 * make training MODEL_NAME=nutrition-facts-model START_MODEL="kor" TESSDATA=../tessdata_best DATA_DIR=./data GROUND_TRUTH_DIR=./data/nutrition-facts-model-ground-truth
 
 
-*  Warning: Invalid resolution 0 dpi. Using 70 instead
+## Warning message
+1.  Warning: Invalid resolution 0 dpi. Using 70 instead
     * Tesseract OCR을 사용하여 PNG 파일을 처리할 때, 이미지 파일 자체에는 해상도 정보를 설정할 수 없지만,  Tesseract는 이미지의 픽셀 수와 픽셀 밀도를 이용하여 이미지를 인식하기 때문이다.
+2. Failed to load list of training filenames from ./data/nutrition-facts-model/list.train
+    * for i in {00001..00651}; do echo "./data/nutrition-facts-model-ground-truth/medicine_$i.png    ./data/nutrition-fac
+ts-model-ground-truth/medicine_$i.gt.txt" >> ./data/nutrition-facts-model/list.train; done
+    *  list.train 추가
+
+
 
 
 
